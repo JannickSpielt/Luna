@@ -107,6 +107,8 @@ struct KontoView: View {
                     }
                 }
 
+                if let profil = AppAblauf.profil { AblaufAbschnitt(profil: profil) }
+
                 UeberLunaAbschnitt()
 
                 Section {

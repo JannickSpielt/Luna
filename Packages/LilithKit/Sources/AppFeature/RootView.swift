@@ -28,6 +28,8 @@ public struct RootView: View {
         BilderCache.einrichten()
         GeraeteUmgebung.starte()
         BackupZentrale.registriereHintergrund()
+        // Über Xcode installiert: am letzten Tag eine Mitteilung, bevor die App nicht mehr startet.
+        AppAblauf.planeMitteilungen()
     }
 
     public var body: some View {
@@ -42,6 +44,7 @@ public struct RootView: View {
             }
         }
         .environment(session)
+        .lunaAblaufHinweis()
         .lilithSperre()
         .tint(LilithColor.nachtrose)
         .preferredColorScheme(DesignZustand.shared.design.schema)
