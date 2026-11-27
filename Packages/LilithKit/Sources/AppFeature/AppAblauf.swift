@@ -71,20 +71,33 @@ enum AppAblauf {
         return profil.ablauf.timeIntervalSince(jetzt) <= warnZeit
     }
 
-    /// Mitteilungen für den letzten Tag anmelden: 24 Stunden und 2 Stunden vorher.
+    /// Stunden vor Ablauf, zu denen eine Mitteilung kommt.
+    static let mitteilungsStunden = [24, 12, 3, 2, 1]
+
+    /// Titel und Text der Mitteilung so viele Stunden vor Ablauf.
+    static func mitteilung(stunden: Int) -> (titel: String, text: String) {
+        let titel = stunden == 24 ? "Luna läuft morgen ab"
+            : stunden == 1 ? "Luna läuft in 1 Stunde ab"
+            : "Luna läuft in \(stunden) Stunden ab"
+        let text = stunden >= 12
+            ? "Nur noch \(stunden) Stunden, dann startet Luna nicht mehr. Spiel die App vorher neu über Xcode auf dein Gerät."
+            : "Danach startet Luna nicht mehr. Schließ dein Gerät an den Mac an und starte die App neu aus Xcode."
+        return (titel, text)
+    }
+
+    /// Mitteilungen für den letzten Tag anmelden: 24, 12, 3, 2 und 1 Stunde vorher.
     /// Bei jedem Start neu, denn nach einer neuen Installation aus Xcode gilt ein neues Datum.
     @MainActor
     static func planeMitteilungen() {
         #if os(iOS) && !targetEnvironment(simulator)
         guard let profil else { return }
-        let kennungen = ["luna.ablauf.tag", "luna.ablauf.stunden"]
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: kennungen)
-        let termine: [(String, TimeInterval, String, String)] = [
-            (kennungen[0], warnZeit, "Luna läuft morgen ab",
-             "Nur noch 24 Stunden, dann startet Luna nicht mehr. Spiel die App vorher neu über Xcode auf dein Gerät."),
-            (kennungen[1], 2 * 60 * 60, "Luna läuft in 2 Stunden ab",
-             "Danach startet Luna nicht mehr. Schließ dein Gerät an den Mac an und starte die App neu aus Xcode."),
-        ]
+        // (Die alten Kennungen auch, falls noch Mitteilungen aus der vorigen Version geplant sind.)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: ["luna.ablauf.tag", "luna.ablauf.stunden"] + mitteilungsStunden.map { "luna.ablauf.\($0)h" })
+        let termine: [(String, TimeInterval, String, String)] = mitteilungsStunden.map { h in
+            let m = mitteilung(stunden: h)
+            return ("luna.ablauf.\(h)h", TimeInterval(h) * 60 * 60, m.titel, m.text)
+        }
         let jetzt = Date.now
         let faellig = termine.filter { profil.ablauf.addingTimeInterval(-$0.1) > jetzt }
         guard !faellig.isEmpty else { return }
@@ -137,7 +150,7 @@ struct AblaufAbschnitt: View {
         } header: {
             Text("Installation über Xcode")
         } footer: {
-            Text("Danach startet Luna nicht mehr. Spiel die App vorher neu über Xcode auf dein Gerät, dann beginnt die Zeit von vorn. Deine Anmeldung und Einstellungen bleiben erhalten. Am letzten Tag bekommst du eine Mitteilung.")
+            Text("Danach startet Luna nicht mehr. Spiel die App vorher neu über Xcode auf dein Gerät, dann beginnt die Zeit von vorn. Deine Anmeldung und Einstellungen bleiben erhalten. Am letzten Tag bekommst du Mitteilungen: 24, 12, 3, 2 und 1 Stunde vorher.")
         }
     }
 }

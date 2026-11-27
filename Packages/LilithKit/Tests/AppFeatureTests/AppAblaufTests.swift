@@ -44,4 +44,13 @@ struct AppAblaufTests {
         #expect(t(20) == "1 Min.")
         #expect(t(-5) == "abgelaufen")
     }
+
+    @Test("Mitteilungen am letzten Tag: 24, 12, 3, 2 und 1 Stunde vorher")
+    func mitteilungen() {
+        #expect(AppAblauf.mitteilungsStunden == [24, 12, 3, 2, 1])
+        #expect(AppAblauf.mitteilung(stunden: 24).titel == "Luna läuft morgen ab")
+        #expect(AppAblauf.mitteilung(stunden: 12).titel == "Luna läuft in 12 Stunden ab")
+        #expect(AppAblauf.mitteilung(stunden: 3).titel == "Luna läuft in 3 Stunden ab")
+        #expect(AppAblauf.mitteilung(stunden: 1).titel == "Luna läuft in 1 Stunde ab")
+    }
 }
